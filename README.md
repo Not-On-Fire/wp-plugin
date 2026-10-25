@@ -62,6 +62,21 @@ The `notonfire_inject_analytics` filter decides per request whether the
 analytics tag is printed. Previews and the customizer never get it; logged-in
 editors are left out when "Don't track logged-in editors" is ticked.
 
+## What the monitoring endpoint reports about the server
+
+Besides the update status, the signed `/wp-json/notonfire/v1/monitoring`
+response carries a `runtime` block for the dashboard's Environment view: the
+PHP version, SAPI, OPcache and JIT state, every loaded extension with its
+version, the versions of the libraries PHP is built against (OpenSSL, curl,
+libxml, PCRE, ICU, SQLite, GD, ImageMagick), a fixed list of ini settings, the
+operating system and kernel, the web server's `SERVER_SOFTWARE`, the database
+product and version, and the WordPress and plugin versions. It never contains
+paths, `include_path`, host names, environment variables or the database host,
+name and user; for `open_basedir` it only says whether one is set. It is
+collected only when the dashboard polls, every 15 minutes, from what PHP
+already has in memory plus `/etc/os-release`, so it costs a visitor's request
+nothing.
+
 ## When the error-tracking backend is unreachable
 
 A fatal error that cannot be delivered is kept in `wp-content/notonfire-spool/`

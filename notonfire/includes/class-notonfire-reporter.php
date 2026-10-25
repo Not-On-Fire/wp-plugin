@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/class-notonfire-config.php';
 require_once __DIR__ . '/class-notonfire-client.php';
 require_once __DIR__ . '/class-notonfire-transport.php';
+require_once __DIR__ . '/class-notonfire-runtime.php';
 
 if ( ! class_exists( 'NotOnFire_Reporter', false ) ) {
     final class NotOnFire_Reporter {
@@ -228,6 +229,7 @@ if ( ! class_exists( 'NotOnFire_Reporter', false ) ) {
                 'theme_updates' => $theme_update_count,
                 'plugin_update_names' => array_values( array_unique( $plugin_update_names ) ),
                 'theme_update_names' => array_values( array_unique( $theme_update_names ) ),
+                'runtime' => NotOnFire_Runtime::snapshot(),
             ], 200 );
             $response->header( 'Cache-Control', 'no-store, private' );
 
@@ -488,6 +490,10 @@ if ( ! class_exists( 'NotOnFire_Reporter', false ) ) {
                 'release' => 'wp-notonfire@' . NotOnFire_Config::VERSION,
                 'environment' => self::environment(),
                 'sdk' => [ 'name' => 'wp-notonfire', 'version' => NotOnFire_Config::VERSION ],
+                'contexts' => [
+                    'runtime' => [ 'name' => 'php', 'version' => PHP_VERSION, 'sapi' => PHP_SAPI ],
+                    'os' => [ 'name' => PHP_OS_FAMILY, 'version' => NotOnFire_Runtime::kernel() ],
+                ],
                 'exception' => [
                     'values' => [
                         [

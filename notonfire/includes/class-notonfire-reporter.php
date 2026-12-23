@@ -28,6 +28,7 @@ if ( ! class_exists( 'NotOnFire_Reporter', false ) ) {
         const CONFIG_RETRY_INTERVAL = 300;
         const NONCE_TTL = 600;
         const MAX_CLOCK_SKEW = 300;
+        const MAX_INSTALLED_ITEMS = 300;
         const ERROR_TRACKING_STATES = [ 'active', 'disabled', 'provisioning' ];
 
         private static $bootstrapped = false;
@@ -229,6 +230,8 @@ if ( ! class_exists( 'NotOnFire_Reporter', false ) ) {
                 'theme_updates' => $theme_update_count,
                 'plugin_update_names' => array_values( array_unique( $plugin_update_names ) ),
                 'theme_update_names' => array_values( array_unique( $theme_update_names ) ),
+                'installed_plugins' => self::installed_plugins( $installed_plugins ),
+                'installed_themes' => self::installed_themes( $installed_themes ),
                 'runtime' => NotOnFire_Runtime::snapshot(),
             ], 200 );
             $response->header( 'Cache-Control', 'no-store, private' );
@@ -439,6 +442,48 @@ if ( ! class_exists( 'NotOnFire_Reporter', false ) ) {
             }
 
             NotOnFire_Transport::configure( $dsn );
+        }
+
+        /**
+         * Every installed plugin with its version, active or not, so the
+         * dashboard can tell an update from a removal by comparing two polls.
+         * The slug is the plugin file relative to the plugins directory, the
+         * key WordPress itself uses; it stays the same across updates.
+         */
+        private static function installed_plugins( array $plugins ) {
+            $installed = [];
+
+            foreach ( $plugins as $plugin_file => $plugin ) {
+                $installed[] = self::installed_item(
+                    $plugin_file,
+                    isset( $plugin['Name'] ) ? $plugin['Name'] : '',
+                    isset( $plugin['Version'] ) ? $plugin['Version'] : ''
+                );
+            }
+
+            return array_slice( $installed, 0, self::MAX_INSTALLED_ITEMS );
+        }
+
+        /**
+         * Every installed theme with its version. The slug is the theme's
+         * directory.
+         */
+        private static function installed_themes( array $themes ) {
+            $installed = [];
+
+            foreach ( $themes as $stylesheet => $theme ) {
+                $installed[] = self::installed_item( $stylesheet, $theme->get( 'Name' ), $theme->get( 'Version' ) );
+            }
+
+            return array_slice( $installed, 0, self::MAX_INSTALLED_ITEMS );
+        }
+
+        private static function installed_item( $slug, $name, $version ) {
+            return [
+                'slug' => (string) $slug,
+                'name' => wp_strip_all_tags( (string) $name ),
+                'version' => wp_strip_all_tags( (string) $version ),
+            ];
         }
 
         /**

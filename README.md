@@ -77,6 +77,11 @@ collected only when the dashboard polls, every 15 minutes, from what PHP
 already has in memory plus `/etc/os-release`, so it costs a visitor's request
 nothing.
 
+It also lists every installed plugin and theme with its name, version and slug
+(`woocommerce/woocommerce.php`, `twentytwentyfive`), active or not, at most 300
+of each. The dashboard compares two polls to record which updates were
+installed, for the monthly report.
+
 ## When the error-tracking backend is unreachable
 
 A fatal error that cannot be delivered is kept in `wp-content/notonfire-spool/`
